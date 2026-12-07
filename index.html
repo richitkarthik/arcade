@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Arcade</title>
+<meta name="theme-color" content="#241433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241433'/%3E%3Crect x='7' y='12' width='18' height='12' rx='3' fill='%23ffc857'/%3E%3Ccircle cx='12' cy='18' r='2.4' fill='%23241433'/%3E%3Ccircle cx='20' cy='18' r='2.4' fill='%23241433'/%3E%3Crect x='14' y='6' width='4' height='7' rx='2' fill='%2367f6ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="marquee">
+        <p class="eyebrow">Floor record</p>
+        <h1>Corner Arcade</h1>
+      </div>
+      <p class="lede" id="floor-record">No scores yet.</p>
+      <div class="header-actions">
+        <button class="pill" id="shuffle-btn" type="button">Shuffle</button>
+        <button class="pill" id="trophies-btn" type="button">Trophies 0/8</button>
+        <button class="pill" id="sound-btn" type="button" aria-pressed="false">Sound on</button>
+        <label class="pill volume-pill" for="volume">
+          <span id="volume-label" aria-hidden="true">60%</span>
+          <input id="volume" type="range" min="0" max="100" step="5" value="60" aria-label="Volume">
+        </label>
+      </div>
+    </header>
+
+    <section id="menu" aria-label="Game select">
+      <article class="card daily-card" id="daily-card">
+        <div class="card-body">
+          <div class="preview" aria-hidden="true" id="daily-preview"></div>
+          <h2>Daily Challenge</h2>
+          <p id="daily-desc">One cabinet, one layout, everyone plays the same run today.</p>
+          <p class="tagline" id="daily-tag">Today</p>
+          <p class="best">Daily best <strong id="daily-best">0</strong></p>
+        </div>
+        <div class="card-actions">
+          <button class="play daily-play" id="daily-play" type="button">Play today</button>
+        </div>
+      </article>
+      <div class="filter">
+        <label class="sr-only" for="game-filter">Filter cabinets</label>
+        <input id="game-filter" type="search" placeholder="Search cabinets…" autocomplete="off">
+        <div class="chips" id="filter-chips" aria-label="Filter by control"></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <p class="empty" id="menu-empty" hidden>No cabinets match that search.</p>
+    </section>
+
+    <section id="play" hidden>
+      <div class="stage">
+        <div class="screen">
+          <canvas id="game" width="480" height="640" tabindex="-1"></canvas>
+          <div class="pause-veil" id="pause-veil" hidden>Paused</div>
+        </div>
+        <div class="touchpad" id="touchpad" aria-hidden="true">
+          <button class="tkey up" data-touch="ArrowUp" aria-label="Up">↑</button>
+          <button class="tkey left" data-touch="ArrowLeft" aria-label="Left">←</button>
+          <button class="tkey down" data-touch="ArrowDown" aria-label="Down">↓</button>
+          <button class="tkey right" data-touch="ArrowRight" aria-label="Right">→</button>
+          <button class="tkey act" data-touch="Space" aria-label="Action">A</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <h2 id="hud-title">Game</h2>
+        <div class="difficulty" role="group" aria-label="Difficulty">
+          <button type="button" data-diff="easy">Easy</button>
+          <button type="button" data-diff="medium" class="on">Medium</button>
+          <button type="button" data-diff="hard">Hard</button>
+        </div>
+        <div class="scoreline">
+          <div class="scorebox"><span>Score</span><strong id="hud-score">0</strong></div>
+          <div class="scorebox best"><span>Best</span><strong id="hud-best">0</strong></div>
+        </div>
+        <p id="wrong-key" class="wrong"></p>
+        <div class="panel-actions">
+          <button class="howto" id="howto-play" type="button" aria-label="How to play">?</button>
+          <button class="howto pause-btn" id="pause-btn" type="button" aria-label="Pause" aria-pressed="false">
+            <span class="pause-icon" aria-hidden="true"></span>
+          </button>
+          <button class="lobby" id="lobby" type="button">Esc · Lobby</button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <dialog id="howto" aria-labelledby="howto-title">
+    <h2 id="howto-title">How to play</h2>
+    <div id="howto-keys" class="keyrow"></div>
+    <ol id="howto-steps"></ol>
+    <button class="dialog-close" id="howto-close" type="button">Close</button>
+  </dialog>
+
+  <dialog id="trophies" aria-labelledby="trophies-title">
+    <h2 id="trophies-title">Trophies</h2>
+    <ul class="trophy-list" id="trophy-list"></ul>
+    <button class="dialog-close" id="trophies-close" type="button">Close</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/boot.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/games/flappy.js"></script>
+  <script src="js/games/snake.js"></script>
+  <script src="js/games/bricks.js"></script>
+  <script src="js/games/pong.js"></script>
+  <script src="js/games/dodge.js"></script>
+  <script src="js/games/catcher.js"></script>
+  <script src="js/games/stacks.js"></script>
+  <script src="js/games/memory.js"></script>
+  <script src="js/games/mole.js"></script>
+  <script src="js/games/simon.js"></script>
+  <script src="js/games/reaction.js"></script>
+  <script src="js/games/wall.js"></script>
+  <script src="js/games/orbit.js"></script>
+  <script src="js/games/invader.js"></script>
+  <script src="js/games/racer.js"></script>
+  <script src="js/games/pong2.js"></script>
+  <script src="js/games/sorter.js"></script>
+  <script src="js/games/climber.js"></script>
+  <script src="js/games/frog.js"></script>
+  <script src="js/games/mines.js"></script>
+  <script src="js/games/beats.js"></script>
+  <script src="js/games/slide.js"></script>
+  <script src="js/games/ski.js"></script>
+  <script src="js/games/drop.js"></script>
+  <script src="js/games/golf.js"></script>
+  <script src="js/games/darts.js"></script>
+  <script src="js/games/balance.js"></script>
+  <script src="js/games/dash.js"></script>
+  <script>
+    // Service worker registration. file:// has no SW support, so this only
+    // runs when the page is served over http(s).
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* offline optional */ });
+    }
+  </script>
+</body>
+</html>
