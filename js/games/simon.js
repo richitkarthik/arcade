@@ -33,8 +33,7 @@ Arcade.games["simon"] = function () {
     }
     add();
     function update(dt) {
-      rejectSpace();
-      if (state === "dead" && input.pressed.has("Enter")) {
+      if (state === "dead" && (input.pressed.has("Enter") || input.pressed.has("Space"))) {
         seq = []; step = 0; score = 0; state = "play"; saved = { done: false };
         hudScore.textContent = "0";
         add();
@@ -55,8 +54,10 @@ Arcade.games["simon"] = function () {
         return;
       }
       lit = -1;
+      const tap = Arcade.pointer;
       pads.forEach((pad, i) => {
-        if (!pad.code.some((code) => input.pressed.has(code))) return;
+        const clicked = tap && tap.x >= pad.x - 70 && tap.x <= pad.x + 70 && tap.y >= pad.y - 70 && tap.y <= pad.y + 70;
+        if (!clicked && !pad.code.some((code) => input.pressed.has(code))) return;
         lit = i;
         if (i === seq[step]) {
           beep(320 + i * 90, 0.08);

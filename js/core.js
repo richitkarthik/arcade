@@ -493,6 +493,23 @@
     raf = requestAnimationFrame(loop);
   }
 
+  // Canvas clicks become a board point in game coordinates, plus an action
+  // press. Cabinets that only listened for Enter never saw a click or the
+  // on-screen action button, which sends Space.
+  Arcade.pointer = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (screen !== "play" || howto.open) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    Arcade.pointer = {
+      x: (e.clientX - rect.left) * (W / rect.width),
+      y: (e.clientY - rect.top) * (H / rect.height),
+    };
+    input.down.add("Space");
+    input.pressed.add("Space");
+    canvas.focus();
+  });
+
   // Daily bests live in their own store so free-play records stay untouched.
   const DAILY_KEY = "corner-arcade-daily";
   function loadDaily() {
@@ -547,6 +564,7 @@
     pollGamepad();
     const frozen = paused || howto.open;
     if (active && !document.hidden && !frozen) active.update(dt);
+    Arcade.pointer = null;
     if (active) active.draw();
     if (wrongTimer > 0) {
       wrongTimer -= dt;

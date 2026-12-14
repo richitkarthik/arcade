@@ -91,9 +91,26 @@ Arcade.games["slide"] = function () {
       if (stuck()) { state = "dead"; endRun("slide", score, saved); }
     }
     function update() {
-      rejectSpace();
-      if (state === "dead" && input.pressed.has("Enter")) { reset(); return; }
+      if (state === "dead" && (input.pressed.has("Enter") || input.pressed.has("Space"))) { reset(); return; }
       if (state !== "play") return;
+      const tap = Arcade.pointer;
+      if (tap) {
+        const size = 92;
+        const gap = 10;
+        const ox = (W - 4 * size - 3 * gap) / 2;
+        const oy = 90;
+        const col = Math.floor((tap.x - ox) / (size + gap));
+        const row = Math.floor((tap.y - oy) / (size + gap));
+        if (col >= 0 && col < 4 && row >= 0 && row < 4 && board[row * 4 + col]) {
+          const emptyAt = board.indexOf(0);
+          const ec = emptyAt % 4;
+          const er = Math.floor(emptyAt / 4);
+          if (row === er && col < ec) move("right");
+          else if (row === er && col > ec) move("left");
+          else if (col === ec && row < er) move("down");
+          else if (col === ec && row > er) move("up");
+        }
+      }
       if (input.pressed.has("KeyA") || input.pressed.has("ArrowLeft")) move("left");
       if (input.pressed.has("KeyD") || input.pressed.has("ArrowRight")) move("right");
       if (input.pressed.has("KeyW") || input.pressed.has("ArrowUp")) move("up");

@@ -82,8 +82,7 @@ Arcade.games["mines"] = function () {
       }
     }
     function update() {
-      rejectSpace();
-      if ((state === "dead" || state === "win") && input.pressed.has("Enter")) {
+      if ((state === "dead" || state === "win") && (input.pressed.has("Enter") || input.pressed.has("Space"))) {
         state = "play";
         saved = { done: false };
         hudScore.textContent = "0";
@@ -99,7 +98,16 @@ Arcade.games["mines"] = function () {
         if (rowMove && Math.floor(next / COLS) !== Math.floor(cursor / COLS)) return;
         if (next >= 0 && next < grid.length) cursor = next;
       });
-      if (input.pressed.has("Enter")) reveal(cursor);
+      const tap = Arcade.pointer;
+      if (tap) {
+        const col = Math.floor((tap.x - OX) / CELL);
+        const row = Math.floor((tap.y - OY) / CELL);
+        if (col >= 0 && col < COLS && row >= 0 && row < ROWS) {
+          cursor = row * COLS + col;
+          reveal(cursor);
+        }
+      }
+      if (!tap && (input.pressed.has("Enter") || input.pressed.has("Space"))) reveal(cursor);
     }
     function draw() {
       ctx.fillStyle = "#10180e";

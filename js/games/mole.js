@@ -20,8 +20,8 @@ Arcade.games["mole"] = function () {
     let timer = 0.4;
     const keys = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9"];
     function update(dt) {
-      if (input.pressed.has("Space") || MOVE4.some((k) => input.pressed.has(k))) {
-        noteWrong("Whack uses the number keys 1 through 9.");
+      if (MOVE4.some((k) => input.pressed.has(k))) {
+        noteWrong("Whack uses the number keys 1 through 9, or a click on a hole.");
       }
       if (state === "dead" && input.pressed.has("Enter")) {
         holes.forEach((h) => { h.up = 0; });
@@ -36,9 +36,11 @@ Arcade.games["mole"] = function () {
         if (quiet.length) quiet[Math.floor(Math.random() * quiet.length)].up = 1.1;
         timer = Math.max(0.35, (0.9 - score * 0.03) * Arcade.mods.spawn);
       }
+      const tap = Arcade.pointer;
       holes.forEach((h, i) => {
         if (h.up > 0) h.up -= dt;
-        if (input.pressed.has(keys[i])) {
+        const clicked = tap && (tap.x - h.x) * (tap.x - h.x) + (tap.y - h.y) * (tap.y - h.y) < 46 * 46;
+        if (input.pressed.has(keys[i]) || clicked) {
           if (h.up > 0) {
             h.up = 0;
             score += 1;

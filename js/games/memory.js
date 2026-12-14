@@ -57,8 +57,7 @@ Arcade.games["memory"] = function () {
       }
     }
     function update(dt) {
-      rejectSpace();
-      if (state === "win" && input.pressed.has("Enter")) {
+      if (state === "win" && (input.pressed.has("Enter") || input.pressed.has("Space"))) {
         score = 0; cursor = 0; open = []; lock = 0; state = "play"; saved = { done: false };
         hudScore.textContent = "0";
         shuffle();
@@ -80,7 +79,25 @@ Arcade.games["memory"] = function () {
           if (sameRow && next >= 0) cursor = next;
         } else if (next >= 0 && next < cards.length) cursor = next;
       });
-      if (input.pressed.has("Enter")) flip(cursor);
+      const tap = Arcade.pointer;
+      if (tap) {
+        const size = 86;
+        const gap = 12;
+        const ox = (W - cols * size - (cols - 1) * gap) / 2;
+        const oy = 70;
+        const col = Math.floor((tap.x - ox) / (size + gap));
+        const row = Math.floor((tap.y - oy) / (size + gap));
+        if (col >= 0 && col < cols && row >= 0 && row < rows) {
+          const i = row * cols + col;
+          const localX = tap.x - (ox + col * (size + gap));
+          const localY = tap.y - (oy + row * (size + gap));
+          if (localX <= size && localY <= size) {
+            cursor = i;
+            flip(i);
+          }
+        }
+      }
+      if (!tap && (input.pressed.has("Enter") || input.pressed.has("Space"))) flip(cursor);
     }
     function draw() {
       ctx.fillStyle = "#1a1028";

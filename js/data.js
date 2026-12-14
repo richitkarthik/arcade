@@ -76,9 +76,9 @@
       keys: ["W", "A", "S", "D", "Enter", "↑", "←", "↓", "→"],
       steps: [
         "Move the cursor with WASD or the arrow keys.",
-        "Enter flips the highlighted card. Match pairs to score.",
+        "Enter or Space flips the highlighted card. A click flips that card.",
         "A mismatch flips both cards back. Clear the board to win.",
-        "Space does nothing here."
+        "Clear the board to win."
       ]
     },
     mole: {
@@ -88,7 +88,7 @@
         "Moles pop up in a 3 by 3 grid. The number keys match the holes, left to right, top to bottom.",
         "Whack a mole for a point. Whack an empty hole and you lose a life.",
         "Three misses end the run. Moles get faster.",
-        "Space, WASD, and the arrows do nothing here."
+        "A click on a hole whacks it too. WASD and the arrows do nothing here."
       ]
     },
     simon: {
@@ -98,7 +98,7 @@
         "Watch the flash, then repeat it. W or up is the top pad.",
         "A or left, S or down, and D or right are the other three pads.",
         "Each round adds one step. A wrong pad ends the run.",
-        "Space does nothing here."
+        "A click on a pad counts as that pad."
       ]
     },
     reaction: {
@@ -198,7 +198,7 @@
         "Move the cursor with WASD or the arrow keys.",
         "Enter reveals the cell. A blank cell opens its neighbors.",
         "A mine ends the run. Clear every safe cell to win.",
-        "The first reveal is never a mine. Space does nothing here."
+        "Enter or Space reveals the cursor. A click reveals that cell. The first reveal is never a mine."
       ]
     },
     beats: {
@@ -218,7 +218,7 @@
         "Slide every tile with WASD or the arrow keys.",
         "Two tiles of the same value merge and add that value to the score.",
         "A new tile appears after each move. No legal move ends the run.",
-        "Space does nothing here. Enter retries."
+        "A click on a tile slides that row or column toward the gap."
       ]
     },
     ski: {
